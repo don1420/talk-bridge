@@ -1,0 +1,1161 @@
+{
+ "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The sound names are the AudioSet ontology's, by Google (https://research.google.com/audioset/ontology/, CC BY-SA 4.0); the short English names and their translations are NowCaption's, adapted from them, and shared under the same licence.",
+ "about": "The sounds NowCaption labels in captions, in the order they are listed in More options. Each has the AudioSet classes it stands for (the sound model's numbers, with their AudioSet IDs and names) and its name in each caption language; a language without a name here shows the English one.",
+ "languages": [
+  "en",
+  "cs",
+  "da",
+  "de",
+  "el",
+  "es",
+  "fi",
+  "fr",
+  "hr",
+  "hu",
+  "it",
+  "ja",
+  "nl",
+  "pl",
+  "pt",
+  "ro",
+  "ru",
+  "sk",
+  "sv",
+  "uk",
+  "zh"
+ ],
+ "sounds": [
+  {
+   "key": "music",
+   "classes": [
+    {
+     "index": 137,
+     "id": "/m/04rlf",
+     "name": "Music"
+    }
+   ],
+   "names": {
+    "en": "Music",
+    "cs": "Hudba",
+    "da": "Musik",
+    "de": "Musik",
+    "el": "Μουσική",
+    "es": "Música",
+    "fi": "Musiikkia",
+    "fr": "Musique",
+    "hr": "Glazba",
+    "hu": "Zene",
+    "it": "Musica",
+    "ja": "音楽",
+    "nl": "Muziek",
+    "pl": "Muzyka",
+    "pt": "Música",
+    "ro": "Muzică",
+    "ru": "Музыка",
+    "sk": "Hudba",
+    "sv": "Musik",
+    "uk": "Музика",
+    "zh": "音乐"
+   }
+  },
+  {
+   "key": "singing",
+   "classes": [
+    {
+     "index": 27,
+     "id": "/m/015lz1",
+     "name": "Singing"
+    },
+    {
+     "index": 28,
+     "id": "/m/0l14jd",
+     "name": "Choir"
+    },
+    {
+     "index": 32,
+     "id": "/t/dd00003",
+     "name": "Male singing"
+    },
+    {
+     "index": 33,
+     "id": "/t/dd00004",
+     "name": "Female singing"
+    },
+    {
+     "index": 34,
+     "id": "/t/dd00005",
+     "name": "Child singing"
+    },
+    {
+     "index": 35,
+     "id": "/t/dd00006",
+     "name": "Synthetic singing"
+    },
+    {
+     "index": 255,
+     "id": "/m/0z9c",
+     "name": "A capella"
+    }
+   ],
+   "names": {
+    "en": "Singing",
+    "cs": "Zpěv",
+    "da": "Sang",
+    "de": "Gesang",
+    "el": "Τραγούδι",
+    "es": "Canto",
+    "fi": "Laulua",
+    "fr": "Chant",
+    "hr": "Pjevanje",
+    "hu": "Éneklés",
+    "it": "Canto",
+    "ja": "歌声",
+    "nl": "Gezang",
+    "pl": "Śpiew",
+    "pt": "Canto",
+    "ro": "Cântec",
+    "ru": "Пение",
+    "sk": "Spev",
+    "sv": "Sång",
+    "uk": "Спів",
+    "zh": "歌声"
+   }
+  },
+  {
+   "key": "whistling",
+   "classes": [
+    {
+     "index": 40,
+     "id": "/m/01w250",
+     "name": "Whistling"
+    }
+   ],
+   "names": {
+    "en": "Whistling",
+    "cs": "Pískání",
+    "da": "Fløjten",
+    "de": "Pfeifen",
+    "el": "Σφύριγμα",
+    "es": "Silbidos",
+    "fi": "Viheltelyä",
+    "fr": "Sifflement",
+    "hr": "Zviždanje",
+    "hu": "Fütyülés",
+    "it": "Fischio",
+    "ja": "口笛",
+    "nl": "Gefluit",
+    "pl": "Gwizdanie",
+    "pt": "Assobio",
+    "ro": "Fluierat",
+    "ru": "Свист",
+    "sk": "Pískanie",
+    "sv": "Visslande",
+    "uk": "Свист",
+    "zh": "口哨声"
+   }
+  },
+  {
+   "key": "laughter",
+   "classes": [
+    {
+     "index": 16,
+     "id": "/m/01j3sz",
+     "name": "Laughter"
+    },
+    {
+     "index": 17,
+     "id": "/t/dd00001",
+     "name": "Baby laughter"
+    },
+    {
+     "index": 18,
+     "id": "/m/07r660_",
+     "name": "Giggle"
+    },
+    {
+     "index": 19,
+     "id": "/m/07s04w4",
+     "name": "Snicker"
+    },
+    {
+     "index": 20,
+     "id": "/m/07sq110",
+     "name": "Belly laugh"
+    },
+    {
+     "index": 21,
+     "id": "/m/07rgt08",
+     "name": "Chuckle, chortle"
+    }
+   ],
+   "names": {
+    "en": "Laughter",
+    "cs": "Smích",
+    "da": "Latter",
+    "de": "Lachen",
+    "el": "Γέλια",
+    "es": "Risas",
+    "fi": "Naurua",
+    "fr": "Rires",
+    "hr": "Smijeh",
+    "hu": "Nevetés",
+    "it": "Risate",
+    "ja": "笑い",
+    "nl": "Gelach",
+    "pl": "Śmiech",
+    "pt": "Risos",
+    "ro": "Râsete",
+    "ru": "Смех",
+    "sk": "Smiech",
+    "sv": "Skratt",
+    "uk": "Сміх",
+    "zh": "笑声"
+   }
+  },
+  {
+   "key": "applause",
+   "classes": [
+    {
+     "index": 67,
+     "id": "/m/028ght",
+     "name": "Applause"
+    },
+    {
+     "index": 63,
+     "id": "/m/0l15bq",
+     "name": "Clapping"
+    }
+   ],
+   "names": {
+    "en": "Applause",
+    "cs": "Potlesk",
+    "da": "Bifald",
+    "de": "Applaus",
+    "el": "Χειροκροτήματα",
+    "es": "Aplausos",
+    "fi": "Taputuksia",
+    "fr": "Applaudissements",
+    "hr": "Pljesak",
+    "hu": "Taps",
+    "it": "Applausi",
+    "ja": "拍手",
+    "nl": "Applaus",
+    "pl": "Oklaski",
+    "pt": "Aplausos",
+    "ro": "Aplauze",
+    "ru": "Аплодисменты",
+    "sk": "Potlesk",
+    "sv": "Applåder",
+    "uk": "Оплески",
+    "zh": "掌声"
+   }
+  },
+  {
+   "key": "cheering",
+   "classes": [
+    {
+     "index": 66,
+     "id": "/m/053hz1",
+     "name": "Cheering"
+    }
+   ],
+   "names": {
+    "en": "Cheering",
+    "cs": "Jásot",
+    "da": "Jubel",
+    "de": "Jubel",
+    "el": "Επευφημίες",
+    "es": "Ovación",
+    "fi": "Hurraamista",
+    "fr": "Acclamations",
+    "hr": "Klicanje",
+    "hu": "Ujjongás",
+    "it": "Acclamazioni",
+    "ja": "歓声",
+    "nl": "Gejuich",
+    "pl": "Wiwaty",
+    "pt": "Comemoração",
+    "ro": "Ovații",
+    "ru": "Ликование",
+    "sk": "Jasot",
+    "sv": "Jubel",
+    "uk": "Вигуки радості",
+    "zh": "欢呼声"
+   }
+  },
+  {
+   "key": "crying",
+   "classes": [
+    {
+     "index": 22,
+     "id": "/m/0463cq4",
+     "name": "Crying, sobbing"
+    }
+   ],
+   "names": {
+    "en": "Crying",
+    "cs": "Pláč",
+    "da": "Gråd",
+    "de": "Weinen",
+    "el": "Κλάματα",
+    "es": "Llanto",
+    "fi": "Itkua",
+    "fr": "Pleurs",
+    "hr": "Plač",
+    "hu": "Sírás",
+    "it": "Pianto",
+    "ja": "泣き声",
+    "nl": "Gehuil",
+    "pl": "Płacz",
+    "pt": "Choro",
+    "ro": "Plâns",
+    "ru": "Плач",
+    "sk": "Plač",
+    "sv": "Gråt",
+    "uk": "Плач",
+    "zh": "哭声"
+   }
+  },
+  {
+   "key": "baby_crying",
+   "classes": [
+    {
+     "index": 23,
+     "id": "/t/dd00002",
+     "name": "Baby cry, infant cry"
+    }
+   ],
+   "names": {
+    "en": "Baby crying",
+    "cs": "Pláč miminka",
+    "da": "Baby græder",
+    "de": "Babyweinen",
+    "el": "Κλάμα μωρού",
+    "es": "Llanto de bebé",
+    "fi": "Vauva itkee",
+    "fr": "Pleurs de bébé",
+    "hr": "Plač bebe",
+    "hu": "Babasírás",
+    "it": "Pianto di neonato",
+    "ja": "赤ちゃんの泣き声",
+    "nl": "Huilende baby",
+    "pl": "Płacz dziecka",
+    "pt": "Choro de bebê",
+    "ro": "Plâns de bebeluș",
+    "ru": "Плач ребёнка",
+    "sk": "Plač bábätka",
+    "sv": "Bebisgråt",
+    "uk": "Плач немовляти",
+    "zh": "婴儿哭声"
+   }
+  },
+  {
+   "key": "screaming",
+   "classes": [
+    {
+     "index": 14,
+     "id": "/m/03qc9zr",
+     "name": "Screaming"
+    }
+   ],
+   "names": {
+    "en": "Screaming",
+    "cs": "Křik",
+    "da": "Skrig",
+    "de": "Schreie",
+    "el": "Ουρλιαχτά",
+    "es": "Gritos",
+    "fi": "Huutoa",
+    "fr": "Cris",
+    "hr": "Vrištanje",
+    "hu": "Sikoltozás",
+    "it": "Urla",
+    "ja": "悲鳴",
+    "nl": "Geschreeuw",
+    "pl": "Krzyk",
+    "pt": "Gritos",
+    "ro": "Țipete",
+    "ru": "Крики",
+    "sk": "Krik",
+    "sv": "Skrik",
+    "uk": "Крики",
+    "zh": "尖叫声"
+   }
+  },
+  {
+   "key": "coughing",
+   "classes": [
+    {
+     "index": 47,
+     "id": "/m/01b_21",
+     "name": "Cough"
+    }
+   ],
+   "names": {
+    "en": "Coughing",
+    "cs": "Kašel",
+    "da": "Hoste",
+    "de": "Husten",
+    "el": "Βήχας",
+    "es": "Tos",
+    "fi": "Yskimistä",
+    "fr": "Toux",
+    "hr": "Kašalj",
+    "hu": "Köhögés",
+    "it": "Tosse",
+    "ja": "咳",
+    "nl": "Gehoest",
+    "pl": "Kaszel",
+    "pt": "Tosse",
+    "ro": "Tuse",
+    "ru": "Кашель",
+    "sk": "Kašeľ",
+    "sv": "Hosta",
+    "uk": "Кашель",
+    "zh": "咳嗽声"
+   }
+  },
+  {
+   "key": "sneezing",
+   "classes": [
+    {
+     "index": 49,
+     "id": "/m/01hsr_",
+     "name": "Sneeze"
+    }
+   ],
+   "names": {
+    "en": "Sneezing",
+    "cs": "Kýchání",
+    "da": "Nys",
+    "de": "Niesen",
+    "el": "Φτάρνισμα",
+    "es": "Estornudo",
+    "fi": "Aivastus",
+    "fr": "Éternuement",
+    "hr": "Kihanje",
+    "hu": "Tüsszentés",
+    "it": "Starnuto",
+    "ja": "くしゃみ",
+    "nl": "Niezen",
+    "pl": "Kichanie",
+    "pt": "Espirro",
+    "ro": "Strănut",
+    "ru": "Чихание",
+    "sk": "Kýchanie",
+    "sv": "Nysning",
+    "uk": "Чхання",
+    "zh": "打喷嚏"
+   }
+  },
+  {
+   "key": "snoring",
+   "classes": [
+    {
+     "index": 43,
+     "id": "/m/01d3sd",
+     "name": "Snoring"
+    }
+   ],
+   "names": {
+    "en": "Snoring",
+    "cs": "Chrápání",
+    "da": "Snorken",
+    "de": "Schnarchen",
+    "el": "Ροχαλητό",
+    "es": "Ronquidos",
+    "fi": "Kuorsausta",
+    "fr": "Ronflements",
+    "hr": "Hrkanje",
+    "hu": "Horkolás",
+    "it": "Russare",
+    "ja": "いびき",
+    "nl": "Gesnurk",
+    "pl": "Chrapanie",
+    "pt": "Ronco",
+    "ro": "Sforăit",
+    "ru": "Храп",
+    "sk": "Chrápanie",
+    "sv": "Snarkning",
+    "uk": "Хропіння",
+    "zh": "打鼾声"
+   }
+  },
+  {
+   "key": "footsteps",
+   "classes": [
+    {
+     "index": 53,
+     "id": "/m/07pbtc8",
+     "name": "Walk, footsteps"
+    }
+   ],
+   "names": {
+    "en": "Footsteps",
+    "cs": "Kroky",
+    "da": "Fodtrin",
+    "de": "Schritte",
+    "el": "Βήματα",
+    "es": "Pasos",
+    "fi": "Askelia",
+    "fr": "Bruits de pas",
+    "hr": "Koraci",
+    "hu": "Léptek",
+    "it": "Passi",
+    "ja": "足音",
+    "nl": "Voetstappen",
+    "pl": "Kroki",
+    "pt": "Passos",
+    "ro": "Pași",
+    "ru": "Шаги",
+    "sk": "Kroky",
+    "sv": "Fotsteg",
+    "uk": "Кроки",
+    "zh": "脚步声"
+   }
+  },
+  {
+   "key": "knocking",
+   "classes": [
+    {
+     "index": 359,
+     "id": "/m/07r4wb8",
+     "name": "Knock"
+    }
+   ],
+   "names": {
+    "en": "Knocking",
+    "cs": "Klepání",
+    "da": "Banken",
+    "de": "Klopfen",
+    "el": "Χτύπημα στην πόρτα",
+    "es": "Golpes en la puerta",
+    "fi": "Koputusta",
+    "fr": "Coups à la porte",
+    "hr": "Kucanje",
+    "hu": "Kopogás",
+    "it": "Bussare alla porta",
+    "ja": "ノック",
+    "nl": "Geklop",
+    "pl": "Pukanie",
+    "pt": "Batidas na porta",
+    "ro": "Bătăi în ușă",
+    "ru": "Стук",
+    "sk": "Klopanie",
+    "sv": "Knackning",
+    "uk": "Стукіт",
+    "zh": "敲门声"
+   }
+  },
+  {
+   "key": "doorbell",
+   "classes": [
+    {
+     "index": 355,
+     "id": "/m/03wwcy",
+     "name": "Doorbell"
+    },
+    {
+     "index": 356,
+     "id": "/m/07r67yg",
+     "name": "Ding-dong"
+    }
+   ],
+   "names": {
+    "en": "Doorbell",
+    "cs": "Zvonek u dveří",
+    "da": "Dørklokke",
+    "de": "Türklingel",
+    "el": "Κουδούνι πόρτας",
+    "es": "Timbre",
+    "fi": "Ovikello",
+    "fr": "Sonnette",
+    "hr": "Zvono na vratima",
+    "hu": "Csengő",
+    "it": "Campanello",
+    "ja": "玄関チャイム",
+    "nl": "Deurbel",
+    "pl": "Dzwonek do drzwi",
+    "pt": "Campainha",
+    "ro": "Sonerie la ușă",
+    "ru": "Дверной звонок",
+    "sk": "Zvonček pri dverách",
+    "sv": "Dörrklocka",
+    "uk": "Дверний дзвінок",
+    "zh": "门铃声"
+   }
+  },
+  {
+   "key": "phone",
+   "classes": [
+    {
+     "index": 390,
+     "id": "/m/07pp8cl",
+     "name": "Telephone bell ringing"
+    },
+    {
+     "index": 391,
+     "id": "/m/01hnzm",
+     "name": "Ringtone"
+    }
+   ],
+   "names": {
+    "en": "Phone ringing",
+    "cs": "Zvonění telefonu",
+    "da": "Telefonen ringer",
+    "de": "Telefonklingeln",
+    "el": "Τηλέφωνο χτυπάει",
+    "es": "Teléfono sonando",
+    "fi": "Puhelin soi",
+    "fr": "Sonnerie de téléphone",
+    "hr": "Zvonjava telefona",
+    "hu": "Telefoncsörgés",
+    "it": "Squillo del telefono",
+    "ja": "電話の着信音",
+    "nl": "Telefoon gaat over",
+    "pl": "Dzwonek telefonu",
+    "pt": "Telefone tocando",
+    "ro": "Telefonul sună",
+    "ru": "Звонок телефона",
+    "sk": "Zvonenie telefónu",
+    "sv": "Telefonen ringer",
+    "uk": "Дзвінок телефону",
+    "zh": "电话铃声"
+   }
+  },
+  {
+   "key": "alarm",
+   "classes": [
+    {
+     "index": 388,
+     "id": "/m/07pp_mv",
+     "name": "Alarm"
+    },
+    {
+     "index": 395,
+     "id": "/m/046dlr",
+     "name": "Alarm clock"
+    },
+    {
+     "index": 310,
+     "id": "/m/02mfyn",
+     "name": "Car alarm"
+    }
+   ],
+   "names": {
+    "en": "Alarm",
+    "cs": "Alarm",
+    "da": "Alarm",
+    "de": "Alarm",
+    "el": "Συναγερμός",
+    "es": "Alarma",
+    "fi": "Hälytys",
+    "fr": "Alarme",
+    "hr": "Alarm",
+    "hu": "Riasztó",
+    "it": "Allarme",
+    "ja": "アラーム",
+    "nl": "Alarm",
+    "pl": "Alarm",
+    "pt": "Alarme",
+    "ro": "Alarmă",
+    "ru": "Сигнал тревоги",
+    "sk": "Alarm",
+    "sv": "Larm",
+    "uk": "Сигнал тривоги",
+    "zh": "警报声"
+   }
+  },
+  {
+   "key": "smoke_alarm",
+   "classes": [
+    {
+     "index": 399,
+     "id": "/m/01y3hg",
+     "name": "Smoke detector, smoke alarm"
+    },
+    {
+     "index": 400,
+     "id": "/m/0c3f7m",
+     "name": "Fire alarm"
+    }
+   ],
+   "names": {
+    "en": "Smoke alarm",
+    "cs": "Požární hlásič",
+    "da": "Røgalarm",
+    "de": "Rauchmelder",
+    "el": "Συναγερμός καπνού",
+    "es": "Alarma de humo",
+    "fi": "Palovaroitin",
+    "fr": "Détecteur de fumée",
+    "hr": "Detektor dima",
+    "hu": "Füstjelző",
+    "it": "Allarme antincendio",
+    "ja": "火災報知器",
+    "nl": "Rookmelder",
+    "pl": "Czujnik dymu",
+    "pt": "Alarme de fumaça",
+    "ro": "Detector de fum",
+    "ru": "Пожарная сигнализация",
+    "sk": "Požiarny hlásič",
+    "sv": "Brandvarnare",
+    "uk": "Пожежна сигналізація",
+    "zh": "烟雾报警声"
+   }
+  },
+  {
+   "key": "siren",
+   "classes": [
+    {
+     "index": 396,
+     "id": "/m/03kmc9",
+     "name": "Siren"
+    },
+    {
+     "index": 397,
+     "id": "/m/0dgbq",
+     "name": "Civil defense siren"
+    },
+    {
+     "index": 323,
+     "id": "/m/04qvtq",
+     "name": "Police car (siren)"
+    },
+    {
+     "index": 324,
+     "id": "/m/012n7d",
+     "name": "Ambulance (siren)"
+    },
+    {
+     "index": 325,
+     "id": "/m/012ndj",
+     "name": "Fire engine, fire truck (siren)"
+    }
+   ],
+   "names": {
+    "en": "Siren",
+    "cs": "Siréna",
+    "da": "Sirene",
+    "de": "Sirene",
+    "el": "Σειρήνα",
+    "es": "Sirena",
+    "fi": "Sireeni",
+    "fr": "Sirène",
+    "hr": "Sirena",
+    "hu": "Sziréna",
+    "it": "Sirena",
+    "ja": "サイレン",
+    "nl": "Sirene",
+    "pl": "Syrena",
+    "pt": "Sirene",
+    "ro": "Sirenă",
+    "ru": "Сирена",
+    "sk": "Siréna",
+    "sv": "Siren",
+    "uk": "Сирена",
+    "zh": "警笛声"
+   }
+  },
+  {
+   "key": "horn",
+   "classes": [
+    {
+     "index": 308,
+     "id": "/m/0912c9",
+     "name": "Vehicle horn, car horn, honking"
+    },
+    {
+     "index": 318,
+     "id": "/m/05x_td",
+     "name": "Air horn, truck horn"
+    }
+   ],
+   "names": {
+    "en": "Horn honking",
+    "cs": "Troubení",
+    "da": "Dyttende horn",
+    "de": "Hupen",
+    "el": "Κόρνα",
+    "es": "Bocinazo",
+    "fi": "Tööttäystä",
+    "fr": "Klaxon",
+    "hr": "Trubljenje",
+    "hu": "Dudálás",
+    "it": "Clacson",
+    "ja": "クラクション",
+    "nl": "Getoeter",
+    "pl": "Klakson",
+    "pt": "Buzina",
+    "ro": "Claxon",
+    "ru": "Гудок",
+    "sk": "Trúbenie",
+    "sv": "Tutande",
+    "uk": "Гудок",
+    "zh": "汽车喇叭声"
+   }
+  },
+  {
+   "key": "dog",
+   "classes": [
+    {
+     "index": 74,
+     "id": "/m/0bt9lr",
+     "name": "Dog"
+    },
+    {
+     "index": 75,
+     "id": "/m/05tny_",
+     "name": "Bark"
+    },
+    {
+     "index": 76,
+     "id": "/m/07r_k2n",
+     "name": "Yip"
+    },
+    {
+     "index": 78,
+     "id": "/m/07rc7d9",
+     "name": "Bow-wow"
+    },
+    {
+     "index": 79,
+     "id": "/m/0ghcn6",
+     "name": "Growling"
+    }
+   ],
+   "names": {
+    "en": "Dog barking",
+    "cs": "Štěkání psa",
+    "da": "Hund gør",
+    "de": "Hundegebell",
+    "el": "Γάβγισμα σκύλου",
+    "es": "Ladridos",
+    "fi": "Koira haukkuu",
+    "fr": "Aboiements",
+    "hr": "Lavež psa",
+    "hu": "Kutyaugatás",
+    "it": "Cane che abbaia",
+    "ja": "犬の鳴き声",
+    "nl": "Blaffende hond",
+    "pl": "Szczekanie psa",
+    "pt": "Cachorro latindo",
+    "ro": "Lătrat de câine",
+    "ru": "Лай собаки",
+    "sk": "Štekot psa",
+    "sv": "Hundskall",
+    "uk": "Гавкіт собаки",
+    "zh": "狗叫声"
+   }
+  },
+  {
+   "key": "cat",
+   "classes": [
+    {
+     "index": 81,
+     "id": "/m/01yrx",
+     "name": "Cat"
+    },
+    {
+     "index": 83,
+     "id": "/m/07qrkrw",
+     "name": "Meow"
+    },
+    {
+     "index": 85,
+     "id": "/m/07r81j2",
+     "name": "Caterwaul"
+    }
+   ],
+   "names": {
+    "en": "Cat meowing",
+    "cs": "Mňoukání kočky",
+    "da": "Kat miaver",
+    "de": "Miauen",
+    "el": "Νιαούρισμα γάτας",
+    "es": "Maullidos",
+    "fi": "Kissa naukuu",
+    "fr": "Miaulements",
+    "hr": "Mijaukanje mačke",
+    "hu": "Macskanyávogás",
+    "it": "Miagolio",
+    "ja": "猫の鳴き声",
+    "nl": "Miauwende kat",
+    "pl": "Miauczenie kota",
+    "pt": "Gato miando",
+    "ro": "Mieunat de pisică",
+    "ru": "Мяуканье кошки",
+    "sk": "Mňaukanie mačky",
+    "sv": "Katt jamar",
+    "uk": "Нявкання кота",
+    "zh": "猫叫声"
+   }
+  },
+  {
+   "key": "birds",
+   "classes": [
+    {
+     "index": 112,
+     "id": "/m/020bb7",
+     "name": "Bird vocalization, bird call, bird song"
+    },
+    {
+     "index": 113,
+     "id": "/m/07pggtn",
+     "name": "Chirp, tweet"
+    }
+   ],
+   "names": {
+    "en": "Birds chirping",
+    "cs": "Zpěv ptáků",
+    "da": "Fuglesang",
+    "de": "Vogelgezwitscher",
+    "el": "Κελαηδήματα πουλιών",
+    "es": "Canto de pájaros",
+    "fi": "Linnunlaulua",
+    "fr": "Chants d'oiseaux",
+    "hr": "Cvrkut ptica",
+    "hu": "Madárcsicsergés",
+    "it": "Cinguettio",
+    "ja": "鳥のさえずり",
+    "nl": "Vogelgezang",
+    "pl": "Śpiew ptaków",
+    "pt": "Pássaros cantando",
+    "ro": "Ciripit de păsări",
+    "ru": "Пение птиц",
+    "sk": "Spev vtákov",
+    "sv": "Fågelkvitter",
+    "uk": "Спів птахів",
+    "zh": "鸟鸣声"
+   }
+  },
+  {
+   "key": "gunshots",
+   "classes": [
+    {
+     "index": 427,
+     "id": "/m/032s66",
+     "name": "Gunshot, gunfire"
+    },
+    {
+     "index": 428,
+     "id": "/m/04zjc",
+     "name": "Machine gun"
+    },
+    {
+     "index": 429,
+     "id": "/m/02z32qm",
+     "name": "Fusillade"
+    },
+    {
+     "index": 430,
+     "id": "/m/0_1c",
+     "name": "Artillery fire"
+    }
+   ],
+   "names": {
+    "en": "Gunshots",
+    "cs": "Výstřely",
+    "da": "Skud",
+    "de": "Schüsse",
+    "el": "Πυροβολισμοί",
+    "es": "Disparos",
+    "fi": "Laukauksia",
+    "fr": "Coups de feu",
+    "hr": "Pucnji",
+    "hu": "Lövések",
+    "it": "Spari",
+    "ja": "銃声",
+    "nl": "Schoten",
+    "pl": "Strzały",
+    "pt": "Tiros",
+    "ro": "Împușcături",
+    "ru": "Выстрелы",
+    "sk": "Výstrely",
+    "sv": "Skott",
+    "uk": "Постріли",
+    "zh": "枪声"
+   }
+  },
+  {
+   "key": "explosion",
+   "classes": [
+    {
+     "index": 426,
+     "id": "/m/014zdl",
+     "name": "Explosion"
+    },
+    {
+     "index": 436,
+     "id": "/m/07qqyl4",
+     "name": "Boom"
+    }
+   ],
+   "names": {
+    "en": "Explosion",
+    "cs": "Výbuch",
+    "da": "Eksplosion",
+    "de": "Explosion",
+    "el": "Έκρηξη",
+    "es": "Explosión",
+    "fi": "Räjähdys",
+    "fr": "Explosion",
+    "hr": "Eksplozija",
+    "hu": "Robbanás",
+    "it": "Esplosione",
+    "ja": "爆発音",
+    "nl": "Explosie",
+    "pl": "Wybuch",
+    "pt": "Explosão",
+    "ro": "Explozie",
+    "ru": "Взрыв",
+    "sk": "Výbuch",
+    "sv": "Explosion",
+    "uk": "Вибух",
+    "zh": "爆炸声"
+   }
+  },
+  {
+   "key": "fireworks",
+   "classes": [
+    {
+     "index": 432,
+     "id": "/m/0g6b5",
+     "name": "Fireworks"
+    },
+    {
+     "index": 433,
+     "id": "/g/122z_qxw",
+     "name": "Firecracker"
+    }
+   ],
+   "names": {
+    "en": "Fireworks",
+    "cs": "Ohňostroj",
+    "da": "Fyrværkeri",
+    "de": "Feuerwerk",
+    "el": "Πυροτεχνήματα",
+    "es": "Fuegos artificiales",
+    "fi": "Ilotulitus",
+    "fr": "Feux d'artifice",
+    "hr": "Vatromet",
+    "hu": "Tűzijáték",
+    "it": "Fuochi d'artificio",
+    "ja": "花火の音",
+    "nl": "Vuurwerk",
+    "pl": "Fajerwerki",
+    "pt": "Fogos de artifício",
+    "ro": "Artificii",
+    "ru": "Фейерверк",
+    "sk": "Ohňostroj",
+    "sv": "Fyrverkerier",
+    "uk": "Феєрверк",
+    "zh": "烟花声"
+   }
+  },
+  {
+   "key": "thunder",
+   "classes": [
+    {
+     "index": 287,
+     "id": "/m/0ngt1",
+     "name": "Thunder"
+    },
+    {
+     "index": 286,
+     "id": "/m/0jb2l",
+     "name": "Thunderstorm"
+    }
+   ],
+   "names": {
+    "en": "Thunder",
+    "cs": "Hrom",
+    "da": "Torden",
+    "de": "Donner",
+    "el": "Βροντή",
+    "es": "Truenos",
+    "fi": "Ukkosta",
+    "fr": "Tonnerre",
+    "hr": "Grmljavina",
+    "hu": "Mennydörgés",
+    "it": "Tuono",
+    "ja": "雷鳴",
+    "nl": "Donder",
+    "pl": "Grzmot",
+    "pt": "Trovão",
+    "ro": "Tunet",
+    "ru": "Гром",
+    "sk": "Hrom",
+    "sv": "Åska",
+    "uk": "Грім",
+    "zh": "雷声"
+   }
+  },
+  {
+   "key": "glass",
+   "classes": [
+    {
+     "index": 443,
+     "id": "/m/07rn7sz",
+     "name": "Shatter"
+    }
+   ],
+   "names": {
+    "en": "Glass breaking",
+    "cs": "Tříštění skla",
+    "da": "Glas der knuses",
+    "de": "Klirrendes Glas",
+    "el": "Σπάσιμο γυαλιού",
+    "es": "Cristales rotos",
+    "fi": "Lasia särkyy",
+    "fr": "Bris de verre",
+    "hr": "Lomljenje stakla",
+    "hu": "Üvegcsörömpölés",
+    "it": "Vetri rotti",
+    "ja": "ガラスが割れる音",
+    "nl": "Brekend glas",
+    "pl": "Tłuczone szkło",
+    "pt": "Vidro quebrando",
+    "ro": "Sticlă spartă",
+    "ru": "Звон разбитого стекла",
+    "sk": "Rozbíjanie skla",
+    "sv": "Glas som krossas",
+    "uk": "Дзенькіт розбитого скла",
+    "zh": "玻璃破碎声"
+   }
+  },
+  {
+   "key": "bells",
+   "classes": [
+    {
+     "index": 201,
+     "id": "/m/03w41f",
+     "name": "Church bell"
+    }
+   ],
+   "names": {
+    "en": "Church bells",
+    "cs": "Kostelní zvony",
+    "da": "Kirkeklokker",
+    "de": "Kirchenglocken",
+    "el": "Καμπάνες",
+    "es": "Campanas",
+    "fi": "Kirkonkellot",
+    "fr": "Cloches",
+    "hr": "Crkvena zvona",
+    "hu": "Harangszó",
+    "it": "Campane",
+    "ja": "鐘の音",
+    "nl": "Kerkklokken",
+    "pl": "Dzwony kościelne",
+    "pt": "Sinos",
+    "ro": "Clopote",
+    "ru": "Церковные колокола",
+    "sk": "Kostolné zvony",
+    "sv": "Kyrkklockor",
+    "uk": "Церковні дзвони",
+    "zh": "钟声"
+   }
+  }
+ ]
+}

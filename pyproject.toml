@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=77"]  # 77: license = "MIT" (PEP 639)
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nowcaption"
+version = "1.2.28"
+description = "On-device live captions for Linux desktop audio or the microphone"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["sherpa-onnx==2.0.1", "numpy>=2", "argostranslate>=1.9", "torch<2.6"]
+# Also needs the system packages PyGObject, GTK 4, libadwaita and GStreamer (gst-plugins-good).
+
+[project.gui-scripts]
+nowcaption = "nowcaption.launch:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# The list of languages that can be downloaded, as it was when this version was released, the
+# names of the sounds labelled in captions (CC BY-SA 4.0, see sounds.json), and the profanity
+# filter's lists (CC-BY-4.0, see profanity-lists/NOTICE.txt).
+"nowcaption.engine" = ["languages.json", "sounds.json", "profanity-lists/*.txt"]
+
+[tool.ruff]
+# The code wraps at about 120 characters (99% of lines are under 114); no formatter is used.
+line-length = 120
+# Folders whose modules are imported as first-party (tests and benchmarks import their siblings).
+# The target Python version comes from requires-python above.
+src = ["src", "tests", "benchmark"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # import order
+    "B",       # bugbear
+    "UP",      # pyupgrade
+    "SIM",     # flake8-simplify
+    "RUF",     # Ruff's own rules
+]
+ignore = [
+    "B905",    # zip(strict=...): strict=True would raise where lengths match by construction; False is noise
+    "RUF005",  # [a] + b reads plainly, and [a, *b] means something else when b is a NumPy array
+    "RUF012",  # class-level tables are read-only constants; ClassVar would import typing at startup
+    "RUF022",  # __all__ is grouped by submodule, in the order of the imports above it
+    "SIM105",  # try/except/pass is as clear as contextlib.suppress and needs no import
+]
+# typographic quotes, the minus sign and the dash are shown on purpose, and so are Chinese's full-width
+# punctuation and Turkish's dotless ı
+allowed-confusables = ["‘", "’", "−", "–", "，", "．", "？", "！", "：", "；", "（", "）", "［", "］", "｛", "｝", "〔", "〕",
+                       "ı"]
+
+[tool.ruff.lint.per-file-ignores]
+# GTK modules call gi.require_version() before importing from gi.repository, as PyGObject needs.
+"src/nowcaption/app.py" = ["E402"]
+"src/nowcaption/control/*.py" = ["E402"]
+"src/nowcaption/ui/*.py" = ["E402"]
+# Dense one-off measurement scripts: their compact style (several statements or imports on a
+# line, long table rows, short lambdas, one-letter names, files read in one expression) is kept.
+"benchmark/*.py" = ["E401", "E501", "E701", "E702", "E731", "E741", "I001", "SIM115"]

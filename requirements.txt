@@ -1,0 +1,6 @@
+sherpa-onnx==2.0.1
+numpy>=2
+argostranslate>=1.9
+# Argos package 1.4 embeds a legacy Stanza tokenizer. PyTorch 2.6+ defaults
+# torch.load(..., weights_only=True), which cannot read that checkpoint.
+torch<2.6

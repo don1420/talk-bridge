@@ -22,6 +22,13 @@ class NotificationTests(unittest.TestCase):
         self.window = APP['CaptionWindow']()
         window = self.window
         window.text, window.status, window.status_timer = '', '', None
+        window.original, window.translation = '', ''
+        window.segment_texts = {}
+        window.segment_translations = {}
+        window.translation_generations = {}
+        window.final_segment_ids = set()
+        window.current_segment_id = None
+        window.translation_waiting = False
         window.status_sticky = False
         window.failures, window.status_scope = {}, None
         window.x = window.y = 0
@@ -30,8 +37,17 @@ class NotificationTests(unittest.TestCase):
         # The caption rows and fades are GTK's; these tests are about which text goes where.
         window.caption = NS(show=lambda text, status=False, waiting=False: setattr(window, 'visible', text or ' '),
                             set_tight=lambda tight: None)
+        window.translation_caption = NS(
+            show=lambda text, status=False, waiting=False: setattr(window, 'translation_visible', text),
+            set_tight=lambda tight: None)
+        window.rows_area = NS(set_visible=lambda visible: None)
+        window.translation_rows_area = NS(set_visible=lambda visible: None)
+        window.devanagari_now = False
         window.fade = lambda widget, start, end, ms, done=None: done and done()
-        window.settings = NS(get={'language': 'en'}.get)  # English: rows keep their spaces (words.TIGHT)
+        window.settings = NS(get={
+            'language': 'en',
+            'translation_display_mode': 'original',
+        }.get)  # English: rows keep their spaces (words.TIGHT)
         window.footer_shown = window.footer_hiding = False
         window.edge = None  # floating: status messages get their own row
         window.status_label = NS(

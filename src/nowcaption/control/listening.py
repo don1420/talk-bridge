@@ -34,6 +34,7 @@ class Listening:
         self.ready = False
         self.paused = False  # Pause captions: nothing is captured until it is turned off
         self.source_gen = self.ui_gen = 0
+        self.segment_events = False
         self.capture_failures = self.recognition_failures = 0
         self.retry_id = None
         self.recognition_retry_id = None
@@ -210,9 +211,21 @@ class Listening:
             self.app.languages.on_switch_failed(*value)
         elif kind == 'caption':
             gen, text = value
-            if gen == self.ui_gen:  # ignore captions from before the last Clear
+            if gen == self.ui_gen and not self.segment_events:  # ignore captions from before the last Clear
                 self.app.translation.update(text)
                 self.app.window.show_text(text)
+                if self.app.transcript:
+                    self.app.transcript.changed()
+        elif kind == 'segment':
+            gen, update = value
+            if gen == self.ui_gen:  # ignore segments from before the last Clear
+                self.segment_events = True
+                generation = self.app.translation.update(
+                    update.text,
+                    segment_id=update.segment_id,
+                    final=update.state == 'final',
+                )
+                self.app.window.show_caption_update(update, generation)
                 if self.app.transcript:
                     self.app.transcript.changed()
         elif kind == 'recognition-ok':

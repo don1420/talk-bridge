@@ -451,9 +451,15 @@ class NowCaption(Adw.Application):
         if self.closing or not self.window:
             return False
         if isinstance(event, TranslationError):
+            self.window.show_translation_status(False)
             self.window.show_status(event.message, seconds=6)
         else:
-            self.window.show_translation(event.original, event.translated)
+            self.window.show_translation(
+                event.original,
+                event.translated,
+                segment_id=event.segment_id,
+                generation=event.generation,
+            )
         return False
 
     def set_translation_enabled(self, enabled: bool) -> None:
@@ -461,7 +467,11 @@ class NowCaption(Adw.Application):
         self.settings.set('translation_enabled', enabled)
         self.translation.set_enabled(enabled)
         if enabled and self.window:
-            self.translation.update(self.window.original)
+            generation = self.translation.update(
+                self.window.original,
+                segment_id=self.window.current_segment_id,
+            )
+            self.window.set_translation_request(self.window.current_segment_id, generation)
 
     def set_translation_display_mode(self, mode: str) -> None:
         """Change original/translation/both display without restarting recognition."""

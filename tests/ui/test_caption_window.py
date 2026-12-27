@@ -306,6 +306,19 @@ class WindowTests(unittest.TestCase):
         self.assertGreater(self.window.box_height(), 0)
         self.assertTrue(self.window.label.get_text())
 
+    def test_segment_translation_preserves_previous_text_and_rejects_stale_generation(self):
+        w = self.window
+        w.show_caption_update(NS(segment_id=1, text='Hello', state='live'), 1)
+        w.show_translation('Hello', 'Привіт', segment_id=1, generation=1)
+        self.assertEqual(w.translation, 'Привіт')
+
+        w.show_caption_update(NS(segment_id=2, text='Hello world', state='live'), 2)
+        self.assertEqual(w.translation, 'Привіт')
+        w.show_translation('Hello world', 'Старий', segment_id=2, generation=1)
+        self.assertEqual(w.translation, 'Привіт')
+        w.show_translation('Hello world', 'Привіт світу', segment_id=2, generation=2)
+        self.assertEqual(w.translation, 'Привіт світу')
+
     def fonts(self):
         w = self.window
         return (w.label.create_pango_layout('Ag').get_pixel_size()[1],

@@ -48,6 +48,23 @@ class TimestampTests(unittest.TestCase):
 
 
 class BoundedCaptionerTests(unittest.TestCase):
+    def test_segment_updates_keep_live_and_final_state(self):
+        segments = []
+        cap = engine.Captioner(
+            fixtures.FakeRecognizer(['one ', 'two ']),
+            FakePunct(),
+            on_segment=segments.append,
+        )
+        talk(cap, 2)
+        cap.finish()
+        live = [update for update in segments if update.state == 'live']
+        final = [update for update in segments if update.state == 'final']
+        self.assertTrue(live)
+        self.assertTrue(final)
+        self.assertEqual(live[-1].segment_id, final[-1].segment_id)
+        self.assertEqual(final[-1].text, 'One two.')
+        self.assertGreater(live[-1].revision, 0)
+
     def test_a_long_session_keeps_only_what_the_caption_box_needs(self):
         script = [f'word{i} ' for i in range(3000)]
         updates = []

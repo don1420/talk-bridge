@@ -31,6 +31,7 @@ CJK_FONT_HINT = 'To see Chinese, install a Chinese font such as Noto Sans CJK'
 JAPANESE_FONT_HINT = 'To see Japanese, install a Japanese font such as Noto Sans CJK'
 DEVANAGARI_FONT_HINT = 'To see Hindi, install a Devanagari font such as Noto Sans Devanagari'
 FONT_CHECK_US = 5_000_000  # how often Chinese captions are checked for characters without a font
+SEGMENT_HISTORY = 60
 
 
 class CaptionWindow(Gtk.ApplicationWindow):
@@ -58,6 +59,12 @@ class CaptionWindow(Gtk.ApplicationWindow):
         self.pointer = Pointer(self)  # moving and resizing the box
         self.rows = self.settings.get('rows')
         self.text, self.original, self.translation = '', '', ''
+        self.segment_texts = {}
+        self.segment_translations = {}
+        self.translation_generations = {}
+        self.final_segment_ids = set()
+        self.current_segment_id = None
+        self.translation_waiting = False
         self.status, self.status_timer = '', None
         self.status_sticky = False
         self.failures, self.status_scope = {}, None
@@ -530,8 +537,47 @@ class CaptionWindow(Gtk.ApplicationWindow):
 
     # --- text -----------------------------------------------------------------------------
 
+    def show_caption_update(self, update, generation: int | None) -> bool:
+        """Apply a live/final recognition segment without clearing a valid translation."""
+        segment_id = update.segment_id
+        self.segment_texts[segment_id] = update.text
+        self.translation_generations[segment_id] = generation
+        if update.state == 'final':
+            self.final_segment_ids.add(segment_id)
+            while len(self.final_segment_ids) > SEGMENT_HISTORY:
+                old = min(self.final_segment_ids)
+                self.final_segment_ids.remove(old)
+                self.segment_texts.pop(old, None)
+                self.segment_translations.pop(old, None)
+                self.translation_generations.pop(old, None)
+        self.current_segment_id = segment_id
+
+        final = [self.segment_texts[i] for i in sorted(self.final_segment_ids)
+                 if i in self.segment_texts]
+        if update.state == 'live' and update.text:
+            final.append(update.text)
+        self.original = '\n'.join(final)
+        self.translation_waiting = generation is not None
+        self.set_translation_text()
+        return False
+
+    def set_translation_request(self, segment_id: int | None, generation: int | None) -> None:
+        """Record a translation request made after translation was enabled."""
+        if segment_id is None:
+            return
+        self.translation_generations[segment_id] = generation
+        self.translation_waiting = generation is not None
+        self.render()
+
     def show_text(self, text: str) -> bool:
         """New caption passage. It replaces a persistent status message such as 'Listening…'."""
+        if not text:
+            self.segment_texts.clear()
+            self.segment_translations.clear()
+            self.translation_generations.clear()
+            self.final_segment_ids.clear()
+            self.current_segment_id = None
+            self.translation_waiting = False
         previous_original = self.original
         previous_translation = self.translation
         self.original = text
@@ -542,8 +588,23 @@ class CaptionWindow(Gtk.ApplicationWindow):
         self.set_translation_text()
         return False
 
-    def show_translation(self, original: str, translated: str) -> bool:
+    def show_translation(
+        self,
+        original: str,
+        translated: str,
+        segment_id: int | None = None,
+        generation: int | None = None,
+    ) -> bool:
         """Show a translation for the current recognition passage."""
+        if segment_id is not None:
+            if generation != self.translation_generations.get(segment_id):
+                return False
+            self.segment_translations[segment_id] = translated
+            if segment_id == self.current_segment_id:
+                self.translation = translated
+                self.translation_waiting = False
+                self.set_translation_text()
+            return False
         if original != self.original and not self.original.startswith(original):
             return False
         self.translation = translated
@@ -643,6 +704,11 @@ class CaptionWindow(Gtk.ApplicationWindow):
             self.status_timer = GLib.timeout_add_seconds(seconds, self.end_status)
         self.render()
 
+    def show_translation_status(self, waiting: bool) -> None:
+        """Show or hide the subtle translation state without replacing captions."""
+        self.translation_waiting = waiting
+        self.render()
+
     def show_failure(self, scope: str, message: str) -> None:
         """Retain a runtime problem until that component actually recovers."""
         self.failures.pop(scope, None)
@@ -685,7 +751,10 @@ class CaptionWindow(Gtk.ApplicationWindow):
         else:
             self.caption.show(self.text or self.status, status=not self.text, waiting=waiting)
             self.translation_caption.show('', status=False)
-        self.show_footer(self.status if self.text else '')
+        footer = self.status if self.text else ''
+        if self.translation_waiting and not footer:
+            footer = 'Translating…'
+        self.show_footer(footer)
         # The optional status row participates in overlay clamping and pointer input.
         self.place(self.x, self.y)
 

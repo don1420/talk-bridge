@@ -18,12 +18,16 @@ class TranslationResult:
     original: str
     translated: str
     generation: int
+    segment_id: int | None = None
+    final: bool = False
 
 
 @dataclass(frozen=True)
 class TranslationError:
     message: str
     generation: int
+    segment_id: int | None = None
+    final: bool = False
 
 
 class TranslationManager:
@@ -46,7 +50,7 @@ class TranslationManager:
         self.max_wait = max_wait
         self.enabled = False
         self._condition = threading.Condition()
-        self._latest: tuple[int, str] | None = None
+        self._latest: tuple[int, int | None, str, bool] | None = None
         self._generation = 0
         self._stopping = False
         self._thread = threading.Thread(target=self._run, name='translation', daemon=True)
@@ -59,13 +63,15 @@ class TranslationManager:
             self._latest = None
             self._condition.notify_all()
 
-    def update(self, text: str) -> None:
+    def update(self, text: str, segment_id: int | None = None, final: bool = False) -> int | None:
         with self._condition:
             if not self.enabled:
-                return
+                return None
             self._generation += 1
-            self._latest = (self._generation, text)
+            generation = self._generation
+            self._latest = (generation, segment_id, text, final)
             self._condition.notify_all()
+            return generation
 
     def stop(self) -> None:
         with self._condition:
@@ -81,7 +87,7 @@ class TranslationManager:
                     self._condition.wait()
                 if self._stopping:
                     return
-                generation, text = self._latest
+                generation, segment_id, text, final = self._latest
                 self._latest = None
 
             delay = self.debounce
@@ -90,7 +96,7 @@ class TranslationManager:
             while True:
                 with self._condition:
                     if self._latest is not None:
-                        generation, text = self._latest
+                        generation, segment_id, text, final = self._latest
                         self._latest = None
                         delay = 0.15 if buffer.is_complete(text) or buffer.is_long(text) else self.debounce
                         deadline = time.monotonic() + delay
@@ -99,12 +105,12 @@ class TranslationManager:
                         break
                     self._condition.wait(remaining)
 
-            unit = buffer.update(text)
+            unit = buffer.update(text, segment_id, force=final)
             if unit is None:
                 continue
             try:
                 translated = self.engine.translate(unit, self.source_lang, self.target_lang)
-            except Exception as e:
+            except Exception:
                 LOG.exception('Translation failed')
                 with self._condition:
                     current = self._generation
@@ -112,6 +118,11 @@ class TranslationManager:
                     self.callback(TranslationError(
                         'Translation unavailable. Original captions remain active.',
                         generation,
+                        segment_id,
+                        final,
                     ))
                 continue
-            self.callback(TranslationResult(unit, translated, generation))
+            with self._condition:
+                current = self._generation
+            if generation == current:
+                self.callback(TranslationResult(unit, translated, generation, segment_id, final))

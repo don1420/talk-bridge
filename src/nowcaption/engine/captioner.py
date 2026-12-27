@@ -31,6 +31,7 @@ import re
 import time
 from collections import deque
 from collections.abc import Callable, Iterable
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -71,6 +72,16 @@ STALL_ARM_S = 3.0
 STALL_EVERY_S = 10.0
 MAX_LINE = 160          # characters before a running line is split anyway
 SOUND = 'sound'         # marks a sound label's line (see add_sound)
+
+
+@dataclass(frozen=True)
+class CaptionUpdate:
+    """One stable recognition segment's live or final text."""
+
+    segment_id: int
+    text: str
+    state: str
+    revision: int = 0
 # A sound label goes after the words heard so far. The last of them may still be growing (the model
 # spells a long word a piece at a time), so the label waits for the next word to start, or for this
 # long without a new piece.
@@ -128,7 +139,8 @@ class Captioner:
                  on_warning: Callable[[str], None] | None = None, store: TranscriptStore | None = None,
                  keep_raw: bool = False, fixes: WordFixes | None = None, cased: bool = False,
                  profanity: ProfanityFilter | None = None, tight: bool = False,
-                 now: Callable[[], float] | None = None) -> None:
+                 now: Callable[[], float] | None = None,
+                 on_segment: Callable[[CaptionUpdate], None] | None = None) -> None:
         """recognizer: a sherpa-onnx OnlineRecognizer (see models.load_recognizer); punctuation: an
         OnlinePunctuation, or None for sentence case only. on_warning(message) says when something
         degrades; store keeps the finished lines (a new TranscriptStore by default); keep_raw also
@@ -145,6 +157,10 @@ class Captioner:
         self.fixes = fixes or WordFixes()  # the user's word list
         self.profanity = profanity if profanity is not None else OFF
         self.on_update, self.on_warning = on_update, on_warning
+        self.on_segment = on_segment
+        self.segment_id = 0
+        self.segment_revision = 0
+        self.live_text = ''
         # settled lines, until cleared
         self.store = store if store is not None else TranscriptStore(on_warning=on_warning)
         # Only the lines the caption passage still needs stay in memory: recent[0] is line
@@ -203,15 +219,16 @@ class Captioner:
         spoken; what it says the model mishears, to words heard from now on."""
         self.fixes = fixes
         self.live_input = None  # punctuate the live passage again, now with the new list
-        if self.on_update and (self.partial.strip() or self.count > self.settled):
-            self.on_update(self.caption_text())
+        if (self.on_update or self.on_segment) and (self.partial.strip() or self.count > self.settled):
+            self._caption_update()
 
     def set_profanity(self, profanity: ProfanityFilter) -> None:
         """A new profanity filter (another mode). The passage on screen shows it at once; the lines
         the transcript has kept stay as they were kept."""
         self.profanity = profanity
-        if self.on_update and (self.shown or self.partial.strip() or self.count > self.settled):
-            self.on_update(self.caption_text())
+        if (self.on_update or self.on_segment) and (
+                self.shown or self.partial.strip() or self.count > self.settled):
+            self._caption_update()
 
     def feed(self, pcm16: bytes | bytearray | memoryview | np.ndarray) -> None:
         """Recognise a block of 16 kHz mono PCM16 audio (bytes, or an int16 array). Digital silence
@@ -260,6 +277,9 @@ class Captioner:
         self.recent, self.first, self.settled = [], 0, 0
         self.shown, self.live = [], []
         self.live_input, self.live_exact = None, True
+        self.segment_id = 0
+        self.segment_revision = 0
+        self.live_text = ''
         if self.raw is not None:
             self.raw = []
         self.done = 0
@@ -308,6 +328,9 @@ class Captioner:
         self.recent, self.first, self.settled = old.recent, old.first, old.settled
         self.shown, self.live = old.shown.copy(), old.live.copy()
         self.live_input, self.live_exact = old.live_input, old.live_exact
+        self.segment_id = old.segment_id
+        self.segment_revision = old.segment_revision
+        self.live_text = old.live_text
 
     def start_afresh(self) -> None:
         """Another language from here on: the passage on screen starts empty, or one line would run from
@@ -347,8 +370,8 @@ class Captioner:
         else:
             self.waiting.append(label)
             self.add_waiting()
-        if self.on_update:
-            self.on_update(self.caption_text())
+        if self.on_update or self.on_segment:
+            self._caption_update()
 
     def add_waiting(self) -> None:
         """The sound labels waiting (see add_sound) become lines, after the newest."""
@@ -380,10 +403,16 @@ class Captioner:
             text = self.settle(line)
             # Copy/Save must retain the same punctuation that freezes on screen (and the same filter).
             # The newest LIVE_LINES remain editable in recent until this point.
-            self.store.append(line[0], self.profanity.apply(unspaced(text, self.tight)))
+            final = self.profanity.apply(unspaced(text, self.tight))
+            self.store.append(line[0], final)
             self.shown.append(text)
             self.settled += 1
             self.live_input = None
+            if self.on_segment:
+                self.on_segment(CaptionUpdate(self.segment_id, final, 'final'))
+            self.segment_id += 1
+            self.segment_revision = 0
+            self.live_text = ''
         del self.shown[:-self.DISPLAY_LINES]
         keep = self.settled - 1  # the newest settled line of speech is context for the live ones
         while keep > self.first and self.recent[keep - self.first][1] == SOUND:
@@ -549,8 +578,8 @@ class Captioner:
             elif committed or not self.partial.strip():
                 self.partial_since = self.now()
             self.partial = new
-            if self.on_update:
-                self.on_update(self.caption_text(growing=not committed))
+            if self.on_update or self.on_segment:
+                self._caption_update(growing=not committed)
 
     def _restart(self, new_stream: bool = False) -> None:
         """The stream starts again at a natural break (nothing is still being spoken): a new one,
@@ -611,9 +640,23 @@ class Captioner:
             self.live_exact = out is None
             self.live, self.live_input = self.punctuated(*key) if out is None else out, key
         out = self.with_sounds(self.live)
+        live = self.profanity.apply(' '.join(out))
+        if live and live != self.live_text:
+            self.segment_revision += 1
+            self.live_text = live
+            if self.on_segment:
+                self.on_segment(CaptionUpdate(
+                    self.segment_id, live, 'live', self.segment_revision,
+                ))
         oldest = self.count - self.DISPLAY_LINES  # first line still in the passage
         shown = [s for s in self.shown[max(0, oldest - (self.settled - len(self.shown))):] if s]
         return self.profanity.apply(' '.join(shown + out))
+
+    def _caption_update(self, growing: bool = False) -> None:
+        """Run caption_text once and send the whole passage to the old callback."""
+        text = self.caption_text(growing)
+        if self.on_update:
+            self.on_update(text)
 
     def with_sounds(self, words: list[str]) -> list[str]:
         """The live passage's punctuated words with the sound labels among them, where they came:

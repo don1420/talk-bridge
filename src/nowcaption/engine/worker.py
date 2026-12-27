@@ -362,7 +362,7 @@ class RecognitionWorker(threading.Thread):
         rec, punct = self.models
         old = self.captioner
         store = old.store if old else None if self.keep else NoTranscript()
-        new = Captioner(rec, punct, on_update=self._caption,
+        new = Captioner(rec, punct, on_update=self._caption, on_segment=self._segment,
                         on_warning=lambda m: self.on_event('warning', m),
                         store=store, keep_raw=self.on_trace is not None,
                         fixes=self.fixes, cased=self.pack is not None and self.pack.cased,
@@ -449,3 +449,6 @@ class RecognitionWorker(threading.Thread):
         self.on_event('caption', (self.ui_gen, text))
         if self.on_trace:
             self.on_trace(self.captioner.raw_text())
+
+    def _segment(self, update):
+        self.on_event('segment', (self.ui_gen, update))

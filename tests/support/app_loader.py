@@ -33,8 +33,11 @@ METHODS = {
                                'save_transcript', 'threads_finished'],
     ('CaptionWindow', 'ui/caption_window/window.py'): ['box_height', 'caption_height', 'clear_failure',
                                                        'disconnect_monitors', 'end_status', 'on_monitor_geometry',
-                                                       'render', 'show_failure', 'show_footer', 'show_status',
-                                                       'show_text', 'use_monitor', 'watch_monitor', 'width_for'],
+                                                       'render', 'set_translation_request', 'set_translation_text',
+                                                       'show_caption_update', 'show_failure', 'show_footer',
+                                                       'show_status', 'show_text', 'show_translation',
+                                                       'show_translation_status', 'use_monitor', 'watch_monitor',
+                                                       'width_for'],
     ('Listening', 'control/listening.py'): ['app_playing', 'cancel_recognition_retry', 'capture_ended',
                                             'capture_started', 'chosen_source', 'clear_transcript', 'on_source',
                                             'on_source_app', 'on_worker', 'retry_capture', 'retry_recognition',
@@ -101,7 +104,7 @@ def load_app_methods():
                'layer_shell': Unloaded('layer_shell', 'gtk4-layer-shell is not loaded without GTK: test the '
                                        'docked window on the test display (tests/ui/test_docking.py)'),
                'PAD_Y': PAD_Y, 'STATUS_MS': STATUS_MS, 'has_cjk': has_cjk, 'has_devanagari': has_devanagari,
-               'tight': tight}
+               'tight': tight, 'SEGMENT_HISTORY': 60}
     for (name, module), methods in METHODS.items():
         path = ROOT / 'src/nowcaption' / module
         [node] = [n for n in ast.parse(path.read_text()).body if isinstance(n, ast.ClassDef) and n.name == name]
@@ -140,6 +143,11 @@ def app_with_fakes():
     a.window.show_status = lambda text, seconds=None, sticky=False: a.window.statuses.append(text)
     a.window.show_failure = lambda scope, text: a.window.statuses.append(text)
     a.window.clear_failure = lambda scope: None
+    a.window.set_translation_request = lambda segment_id, generation: None
+    a.window.show_caption_update = lambda update, generation: setattr(a.window, 'text', update.text)
+    a.window.show_translation_status = lambda waiting: None
+    a.window.show_translation = lambda original, translated, segment_id=None, generation=None: None
+    a.window.current_segment_id = None
     a.window.remember_place = lambda: None
     a.closing = False
     a.hidden = False
@@ -149,6 +157,10 @@ def app_with_fakes():
     a.listening = collaborator('Listening', a, worker=None, ready=False, paused=False, source_gen=0, ui_gen=0,
                                capture_failures=0, recognition_failures=0, retry_id=None,
                                recognition_retry_id=None, recognition_retry_token=0, cleared=None)
+    a.listening.segment_events = False
+    a.translation = NS(update=lambda text, segment_id=None, final=False: None,
+                       stop=lambda: None)
+    a.translation_models = NS(stop=lambda: None)
     a.history = collaborator('History', a, history_path=engine.history_file(a.started))
     a.saving = collaborator('Saving', a, save_queues={})
     a.quitting = collaborator('Quitting', a, pending_saves=0, quit_requested=False, fading_out=False)

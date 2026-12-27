@@ -10,7 +10,7 @@ engine imports with NumPy alone (CONTRIBUTING.md). libpulse (pulse.py, for one a
 only when the apps are listed or one is captioned.
 """
 from .app_audio import App, app_title, playing_apps
-from .captioner import MAX_LINE, PAUSE_S, RATE, WARMUP_S, Captioner
+from .captioner import MAX_LINE, PAUSE_S, RATE, WARMUP_S, Captioner, CaptionUpdate
 from .capture import APP, DESKTOP, MICROPHONE, Capture, app_device
 from .catalogue import Catalogue, CatalogueError, Offer
 from .catalogue import current as current_catalogue
@@ -58,7 +58,7 @@ from .transcript import TranscriptStore, cache_dir, stamp
 from .worker import RecognitionWorker, language_name
 
 __all__ = [
-    'MAX_LINE', 'PAUSE_S', 'RATE', 'WARMUP_S', 'Captioner',
+    'MAX_LINE', 'PAUSE_S', 'RATE', 'WARMUP_S', 'Captioner', 'CaptionUpdate',
     'App', 'app_title', 'playing_apps', 'PulseError',
     'APP', 'DESKTOP', 'MICROPHONE', 'Capture', 'app_device',
     'Catalogue', 'CatalogueError', 'Offer', 'current_catalogue',

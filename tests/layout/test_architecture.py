@@ -28,11 +28,12 @@ PACKAGE = 'nowcaption'
 MAY_USE = {
     '__main__': ('launch',),
     'launch': ('app',),
-    'app': ('control', 'ui', 'desktop', 'engine', 'settings', 'words'),
+    'app': ('control', 'ui', 'desktop', 'engine', 'translation', 'settings', 'words'),
     'control': ('engine', 'words', 'style'),
     'ui': ('engine', 'desktop', 'settings', 'style', 'words'),
     'desktop': (),
     'engine': ('words',),
+    'translation': (),
     'settings': ('style', 'engine'),
     'style': (),
     'words': (),

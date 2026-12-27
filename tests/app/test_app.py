@@ -42,6 +42,10 @@ class FakeWindow:
     def show_text(self, text):
         self.text = text
 
+    def show_caption_update(self, update, generation):
+        self.update = update
+        self.generation = generation
+
     def show_status(self, message, seconds=None, sticky=False):
         self.statuses.append(message)
 
@@ -79,6 +83,14 @@ class AppTests(unittest.TestCase):
         self.assertEqual(a.window.text, '')
         a.listening.on_worker('caption', (1, 'New words'))
         self.assertEqual(a.window.text, 'New words')
+
+    def test_segment_events_take_over_from_whole_passage_updates(self):
+        a = AppTests.make(self)
+        update = NS(segment_id=1, text='Hello', state='live')
+        a.listening.on_worker('segment', (0, update))
+        self.assertIs(a.window.update, update)
+        a.listening.on_worker('caption', (0, 'Whole passage'))
+        self.assertEqual(a.window.text, '')
 
     def test_capture_failure_is_shown_and_retried_with_backoff(self):
         a = self.make()

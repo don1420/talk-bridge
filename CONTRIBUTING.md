@@ -14,13 +14,14 @@ src/nowcaption/
   engine/      # speech pipeline + transcript storage, and the language packs: finding them (packs.py),
                # the list of languages (catalogue.py) and installing them (installer.py).
                # No GTK/Adw (GStreamer only in capture.py)
+  translation/ # offline translation engine, background scheduling and text buffering
   ui/          # every GTK widget and window
   desktop/     # desktop integration: XDG portals, autostart, KDE Plasma/KWin
 ```
 
 Dependencies go one way, with no modules importing each other in a circle:
 
-- `app` uses `control`, `ui`, `desktop`, `engine`, `settings` and `words`: it makes the
+- `app` uses `control`, `ui`, `desktop`, `engine`, `translation`, `settings` and `words`: it makes the
   collaborators and the windows and wires them together;
 - `control` uses `engine`, `words` and `style`. Each collaborator holds the app and reaches the
   windows, the settings and the other collaborators through it;
@@ -34,6 +35,7 @@ Dependencies go one way, with no modules importing each other in a circle:
 - `desktop` uses nothing else in NowCaption;
 - `engine` uses `words` only, and never gi: `engine/capture.py` imports GStreamer inside
   `Capture.__init__`, when a Capture is made, so the engine imports with NumPy alone;
+- `translation` uses no other NowCaption part;
 - `settings` uses `style` and `engine` (the history constants and `ENGLISH`); `style` and `words` use nothing else
   in NowCaption. None of the three imports GTK at module level (`settings` keeps its file with
   GLib's key file);

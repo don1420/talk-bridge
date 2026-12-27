@@ -94,7 +94,7 @@ class TranslationManagerTests(unittest.TestCase):
         self.assertIsInstance(event, TranslationResult)
         self.assertEqual(event.original, 'Hello world today')
 
-    def test_slow_old_translation_is_delivered_then_latest_replaces_it(self):
+    def test_slow_old_translation_is_discarded_when_latest_arrives(self):
         self.manager.stop()
         engine = SlowEngine()
         self.manager = TranslationManager(engine, self.events.put, debounce=0.01)
@@ -105,13 +105,19 @@ class TranslationManagerTests(unittest.TestCase):
         engine.release.set()
         event = self.events.get(timeout=1)
         self.assertIsInstance(event, TranslationResult)
-        self.assertEqual(event.original, 'old')
-        event = self.events.get(timeout=1)
-        self.assertIsInstance(event, TranslationResult)
         self.assertEqual(event.original, 'new')
         time.sleep(0.1)
         with self.assertRaises(queue.Empty):
             self.events.get(timeout=0.05)
+
+    def test_segment_versions_are_returned_with_results(self):
+        self.manager.set_enabled(True)
+        generation = self.manager.update('Hello', segment_id=7, final=True)
+        event = self.events.get(timeout=1)
+        self.assertIsInstance(event, TranslationResult)
+        self.assertEqual(event.segment_id, 7)
+        self.assertTrue(event.final)
+        self.assertEqual(event.generation, generation)
 
 
 if __name__ == '__main__':

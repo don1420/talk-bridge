@@ -10,13 +10,20 @@ class TextBuffer:
     """Return a stable translation unit, without repeating identical text."""
 
     def __init__(self) -> None:
-        self.last_text = ''
+        self.last_key: tuple[int | None, str] | None = None
 
-    def update(self, text: str) -> str | None:
+    def update(
+        self,
+        text: str,
+        segment_id: int | None = None,
+        *,
+        force: bool = False,
+    ) -> str | None:
         text = ' '.join(text.split())
-        if not text or text == self.last_text:
+        key = (segment_id, text)
+        if not text or (not force and key == self.last_key):
             return None
-        self.last_text = text
+        self.last_key = key
         return text
 
     @staticmethod

@@ -466,6 +466,8 @@ class NowCaption(Adw.Application):
         """Enable or disable translation without restarting recognition."""
         self.settings.set('translation_enabled', enabled)
         self.translation.set_enabled(enabled)
+        if not enabled and self.window:
+            self.window.show_translation_status(False)
         if enabled and self.window and self.window.current_segment_state == 'final':
             segment_id = self.window.current_segment_id
             text = self.window.segment_texts.get(segment_id, '')

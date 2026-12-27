@@ -27,6 +27,7 @@ def caption_css(px: int, font: str, alpha: float, colour: str, first: str = '') 
                                              font-weight: 500; {family} transition: color {CHANGE_MS}ms ease-out; }}
             window.nowcaption .caption-status {{ color: #cccccc; font-size: {max(14, round(px * 0.55))}px;
                                                 padding: 0 {PAD_X}px {PAD_Y}px; }}
+            window.nowcaption .caption-status.between {{ padding-top: {PAD_Y - 2}px; padding-bottom: 2px; }}
             window.nowcaption.docked .caption-box {{ border-radius: 0; }}
             window.nowcaption .caption-status.corner {{ background: rgba(0, 0, 0, 0.85); border-radius: 8px;
                                                        padding: 2px 10px; margin: 6px; }}

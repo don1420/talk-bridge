@@ -20,8 +20,8 @@ from .look import LookPage
 from .page import OptionsPage
 from .start import StartPage
 from .tools import ToolsPage
-from .translation import TranslationPage
 from .transcripts import TranscriptsPage
+from .translation import TranslationPage
 from .word_fixes import WordFixesPage
 
 # the sidebar's order

@@ -450,6 +450,36 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(w.rows, style.ROWS)
         self.assertEqual(self.app.settings.get('width'), -1)
 
+    def test_status_row_sits_above_the_translation_section(self):
+        w = self.window
+        previous = self.app.settings.get('translation_display_mode')
+        self.addCleanup(self.app.settings.set, 'translation_display_mode', previous)
+        self.app.settings.set('translation_display_mode', 'both')
+        w.show_translation_status(True)
+        self.assertIs(w.status_label.get_prev_sibling(), w.rows_area)
+        self.assertIs(w.status_label.get_next_sibling(), w.translation_rows_area)
+
+    def test_translating_indicator_reserves_its_row_and_keeps_translation_in_place(self):
+        w = self.window
+        previous = self.app.settings.get('translation_display_mode')
+        self.addCleanup(self.app.settings.set, 'translation_display_mode', previous)
+        self.app.settings.set('translation_display_mode', 'both')
+        w.present()
+        self.settle()
+        w.show_text('Hello')
+        w.show_translation('Hello', 'Привіт')
+        self.settle()
+        self.assertTrue(w.status_label.get_visible())
+        self.assertEqual(w.status_label.get_opacity(), 0.0)
+        self.assertTrue(w.status_label.has_css_class('between'))
+        _, before = w.translation_rows_area.compute_bounds(w.box)
+        w.show_translation_status(True)
+        self.settle()
+        self.assertEqual(w.status_label.get_text(), 'Translating…')
+        _, after = w.translation_rows_area.compute_bounds(w.box)
+        self.assertAlmostEqual(after.get_y(), before.get_y(), delta=0.5)
+        self.assertAlmostEqual(after.get_height(), before.get_height(), delta=0.5)
+
     def test_notification_uses_a_separate_row_without_replacing_captions(self):
         self.window.show_text('Words that must remain visible')
         self.window.show_status('Transcript copied.', seconds=3)

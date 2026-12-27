@@ -106,12 +106,12 @@ class CaptionWindow(Gtk.ApplicationWindow):
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.box.add_css_class('caption-box')
         self.box.append(self.rows_area)
-        self.box.append(self.translation_rows_area)
         self.status_label = StyledLabel(self.on_fonts, xalign=0, ellipsize=Pango.EllipsizeMode.END,
                                         single_line_mode=True, accessible_role=Gtk.AccessibleRole.STATUS)
         self.status_label.add_css_class('caption-status')
         self.status_label.set_visible(False)
         self.box.append(self.status_label)
+        self.box.append(self.translation_rows_area)
         self.footer_shown = self.footer_hiding = False
         self.fades, self.faded_in = {}, False
         self.box.connect('map', self.fade_in)
@@ -283,17 +283,23 @@ class CaptionWindow(Gtk.ApplicationWindow):
             self.rows_area.add_overlay(footer)
         elif not docked and footer.get_parent() is self.rows_area:
             self.rows_area.remove_overlay(footer)
-            self.box.append(footer)
+            self.box.insert_child_after(footer, self.rows_area)
         footer.set_halign(Gtk.Align.END if docked else Gtk.Align.FILL)
         footer.set_valign(Gtk.Align.START if docked else Gtk.Align.FILL)
         footer.set_max_width_chars(48 if docked else -1)
         (footer.add_css_class if docked else footer.remove_css_class)('corner')
 
+    def footer_reserved(self) -> bool:
+        """Floating with a translation section showing: keep the status row's height so the
+        translation does not move down when the Translating indicator shows above it."""
+        return not self.edge and self.translation_rows_area.get_visible()
+
     def box_height(self) -> int:
         """The box's height, px: the caption rows, and the status row while it shows under them."""
         if self.edge in ('left', 'right'):  # the column runs the strip's whole height
             return self.dock_span()
-        return self.caption_height() + (self.status_height if self.text and self.status and not self.edge else 0)
+        status = self.footer_reserved() or self.footer_shown or (self.text and self.status)
+        return self.caption_height() + (self.status_height if status and not self.edge else 0)
 
     def caption_height(self) -> int:
         """The caption rows' height with their padding, px."""
@@ -561,10 +567,11 @@ class CaptionWindow(Gtk.ApplicationWindow):
         if update.state == 'live' and update.text:
             final.append(update.text)
         self.original = '\n'.join(final)
-        if self.translation_timer:
-            GLib.source_remove(self.translation_timer)
-            self.translation_timer = None
-        self.translation_waiting = generation is not None
+        if update.state == 'final':
+            if self.translation_timer:
+                GLib.source_remove(self.translation_timer)
+                self.translation_timer = None
+            self.translation_waiting = generation is not None
         self.set_translation_text()
         return False
 
@@ -623,7 +630,7 @@ class CaptionWindow(Gtk.ApplicationWindow):
                 return False
             self.segment_translations[segment_id] = translated
             self.translation = self.current_translation()
-            if segment_id == self.current_segment_id:
+            if self.translation_waiting:
                 self.finish_translation_status()
             self.set_translation_text()
             return False
@@ -797,32 +804,37 @@ class CaptionWindow(Gtk.ApplicationWindow):
         self.place(self.x, self.y)
 
     def show_footer(self, message: str) -> None:
-        """The status row under the captions. It fades in, and fades out before the box shrinks."""
-        footer = self.status_label
+        """The status row above the translation section. It fades in, and fades out before the box
+        shrinks; between translations the row's height stays so the translation does not move."""
+        footer, reserved = self.status_label, self.footer_reserved()
+        (footer.add_css_class if reserved else footer.remove_css_class)('between')
         if message:
             footer.set_text(message)
             footer.set_tooltip_text(message)
             footer.set_visible(True)
-            if message == 'Translating…':
-                old = self.fades.pop(footer, None)
-                if old:
-                    old.pause()
-                footer.set_opacity(1.0)
-                footer.queue_resize()
-                footer.queue_allocate()
-                footer.queue_draw()
-            elif not self.footer_shown:
+            if not self.footer_shown:
                 self.fade(footer, None if self.footer_hiding else 0.0, 1.0, STATUS_MS)
             self.footer_hiding = False
         elif self.footer_shown:
             def hidden():
                 self.footer_hiding = False
-                footer.set_visible(False)
+                if self.footer_reserved():
+                    footer.set_text('')
+                    footer.set_tooltip_text('')
+                    footer.set_opacity(0.0)
+                else:
+                    footer.set_visible(False)
                 self.place(self.x, self.y)
             self.footer_hiding = True
             self.fade(footer, None, 0.0, STATUS_MS, hidden)
         elif not self.footer_hiding:
-            footer.set_visible(False)
+            if reserved:
+                footer.set_text('')
+                footer.set_tooltip_text('')
+                footer.set_visible(True)
+                footer.set_opacity(0.0)
+            else:
+                footer.set_visible(False)
         self.footer_shown = bool(message)
 
     def fade(self, widget: Gtk.Widget, start: float | None, end: float, ms: int,

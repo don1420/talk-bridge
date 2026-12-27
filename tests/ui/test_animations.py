@@ -136,6 +136,19 @@ class AnimationTests(unittest.TestCase):
         w.show_text('So we took the long road back,')
         self.assertIsNone(w.label.get_attributes())
 
+    def test_translating_indicator_fades_in_above_translation(self):
+        w = self.window
+        previous = self.app.settings.get('translation_display_mode')
+        self.addCleanup(self.app.settings.set, 'translation_display_mode', previous)
+        self.app.settings.set('translation_display_mode', 'both')
+        w.show_translation_status(True)
+        self.assertIn(w.status_label, w.fades)
+        self.assertLess(w.status_label.get_opacity(), 1.0)
+        self.assertIs(w.status_label.get_next_sibling(), w.translation_rows_area)
+        self.finish(w.status_label)
+        self.assertEqual(w.status_label.get_opacity(), 1.0)
+        self.assertEqual(w.status_label.get_text(), 'Translating…')
+
     def test_the_status_row_fades_out_before_the_box_shrinks(self):
         w = self.window
         w.show_text('Words that stay')

@@ -53,7 +53,15 @@ class NotificationTests(unittest.TestCase):
             get_visible=lambda: window.translation_rows_area.visible,
         )
         window.devanagari_now = False
-        window.fade = lambda widget, start, end, ms, done=None: done and done()
+        window.fade_calls = []
+        window.notice_classes = set()
+
+        def fade(widget, start, end, ms, done=None):
+            window.fade_calls.append((start, end))
+            widget.set_opacity(end)
+            if done:
+                done()
+        window.fade = fade
         window.settings = NS(get={
             'language': 'en',
             'translation_display_mode': 'original',
@@ -66,6 +74,8 @@ class NotificationTests(unittest.TestCase):
             set_tooltip_text=lambda text: setattr(window, 'tooltip', text),
             set_visible=lambda visible: setattr(window, 'notice_visible', visible),
             set_opacity=lambda opacity: setattr(window, 'notice_opacity', opacity),
+            add_css_class=lambda name: window.notice_classes.add(name),
+            remove_css_class=lambda name: window.notice_classes.discard(name),
             queue_resize=lambda: None,
             queue_draw=lambda: None)
         window.place = lambda x, y: setattr(window, 'placed_height', window.box_height())
@@ -156,7 +166,26 @@ class NotificationTests(unittest.TestCase):
 
         self.window.translation_waiting = False
         self.window.set_translation_text()
-        self.assertFalse(self.window.notice_visible)
+        self.assertTrue(self.window.notice_visible, 'the row stays allocated so the translation does not move')
+        self.assertEqual(self.window.notice_opacity, 0.0)
+        self.assertEqual(self.window.notice, '')
+        self.assertIn('between', self.window.notice_classes)
+
+    def test_translation_indicator_reserves_its_row_when_translation_is_shown(self):
+        self.window.settings = NS(get={'language': 'en', 'translation_display_mode': 'both'}.get)
+        self.window.original = 'Hello'
+        self.window.translation = 'Привіт'
+        self.window.set_translation_text()
+        reserved = self.window.box_height()
+        self.assertEqual(reserved, self.window.caption_height() + self.window.status_height)
+        self.assertTrue(self.window.notice_visible)
+        self.assertEqual(self.window.notice_opacity, 0.0)
+        self.assertIn('between', self.window.notice_classes)
+        self.window.translation_waiting = True
+        self.window.set_translation_text()
+        self.assertEqual(self.window.box_height(), reserved)
+        self.assertEqual(self.window.notice, 'Translating…')
+        self.assertEqual(self.window.notice_opacity, 1.0)
 
     def test_translation_result_keeps_the_indicator_visible_briefly(self):
         values = {
@@ -181,7 +210,25 @@ class NotificationTests(unittest.TestCase):
 
         self.timers.fire(timer)
         self.assertFalse(self.window.translation_waiting)
-        self.assertFalse(self.window.notice_visible)
+        self.assertTrue(self.window.notice_visible)
+        self.assertEqual(self.window.notice_opacity, 0.0)
+        self.assertEqual(self.window.notice, '')
+
+    def test_translating_indicator_fades_in_instead_of_popping(self):
+        self.window.settings = NS(get={'language': 'en', 'translation_display_mode': 'both'}.get)
+        self.window.translation_waiting = True
+        self.window.set_translation_text()
+        self.assertEqual(self.window.notice, 'Translating…')
+        self.assertIn((0.0, 1.0), self.window.fade_calls)
+
+    def test_live_captions_keep_the_pending_translation_indicator_visible(self):
+        self.window.settings = NS(get={'language': 'en', 'translation_display_mode': 'both'}.get)
+        self.window.show_caption_update(NS(segment_id=1, text='Hello', state='final'), 1)
+        self.window.show_caption_update(NS(segment_id=2, text='Hello world', state='live'), None)
+        self.assertTrue(self.window.translation_waiting)
+        self.assertEqual(self.window.notice, 'Translating…')
+        self.window.show_translation('Hello', 'Привіт', segment_id=1, generation=1)
+        self.assertIsNotNone(self.window.translation_timer)
 
 
 class StatusTests(unittest.TestCase):

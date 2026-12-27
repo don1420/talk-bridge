@@ -220,11 +220,13 @@ class Listening:
             gen, update = value
             if gen == self.ui_gen:  # ignore segments from before the last Clear
                 self.segment_events = True
-                generation = self.app.translation.update(
-                    update.text,
-                    segment_id=update.segment_id,
-                    final=update.state == 'final',
-                )
+                generation = None
+                if update.state == 'final':
+                    generation = self.app.translation.update(
+                        update.text,
+                        segment_id=update.segment_id,
+                        final=True,
+                    )
                 self.app.window.show_caption_update(update, generation)
                 if self.app.transcript:
                     self.app.transcript.changed()

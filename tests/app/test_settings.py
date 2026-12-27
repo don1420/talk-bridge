@@ -77,6 +77,13 @@ class SettingsTests(unittest.TestCase):
         again.kf.load_from_file(str(again.path), nc.GLib.KeyFileFlags.NONE)
         self.assertEqual(again.get('colour'), 'lime')
 
+    def test_the_translation_display_mode_is_remembered_after_a_restart(self):
+        self.settings.set('translation_display_mode', 'both')
+        again = settings.Settings()
+        again.path = self.settings.path
+        again.kf.load_from_file(str(again.path), nc.GLib.KeyFileFlags.NONE)
+        self.assertEqual(again.get('translation_display_mode'), 'both')
+
     def test_a_settings_file_that_cannot_be_written_does_not_raise(self):
         blocker = Path(tempfile.mkdtemp()) / 'not-a-folder'
         blocker.write_text('')

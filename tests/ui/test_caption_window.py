@@ -308,16 +308,18 @@ class WindowTests(unittest.TestCase):
 
     def test_segment_translation_preserves_previous_text_and_rejects_stale_generation(self):
         w = self.window
-        w.show_caption_update(NS(segment_id=1, text='Hello', state='live'), 1)
+        w.show_caption_update(NS(segment_id=1, text='Hello', state='live'), None)
+        w.show_caption_update(NS(segment_id=1, text='Hello', state='final'), 1)
         w.show_translation('Hello', 'Привіт', segment_id=1, generation=1)
         self.assertEqual(w.translation, 'Привіт')
 
-        w.show_caption_update(NS(segment_id=2, text='Hello world', state='live'), 2)
+        w.show_caption_update(NS(segment_id=2, text='Hello world', state='live'), None)
         self.assertEqual(w.translation, 'Привіт')
+        w.show_caption_update(NS(segment_id=2, text='Hello world', state='final'), 2)
         w.show_translation('Hello world', 'Старий', segment_id=2, generation=1)
         self.assertEqual(w.translation, 'Привіт')
         w.show_translation('Hello world', 'Привіт світу', segment_id=2, generation=2)
-        self.assertEqual(w.translation, 'Привіт світу')
+        self.assertEqual(w.translation, w.segment_translations[1] + '\n' + w.segment_translations[2])
 
     def fonts(self):
         w = self.window

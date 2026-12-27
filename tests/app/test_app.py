@@ -30,6 +30,10 @@ class FakeWindow:
     def __init__(self):
         self.text, self.statuses = '', []
         self.repositions = 0
+        self.current_segment_id = None
+        self.current_segment_state = None
+        self.segment_texts = {}
+        self.translation_requests = []
         self.caption = NS(effects=[])
         self.caption.set_effect = lambda effect, speed: self.caption.effects.append((effect, speed))
 
@@ -45,6 +49,12 @@ class FakeWindow:
     def show_caption_update(self, update, generation):
         self.update = update
         self.generation = generation
+        self.current_segment_id = update.segment_id
+        self.current_segment_state = update.state
+        self.segment_texts[update.segment_id] = update.text
+
+    def set_translation_request(self, segment_id, generation):
+        self.translation_requests.append((segment_id, generation))
 
     def show_status(self, message, seconds=None, sticky=False):
         self.statuses.append(message)
@@ -86,11 +96,36 @@ class AppTests(unittest.TestCase):
 
     def test_segment_events_take_over_from_whole_passage_updates(self):
         a = AppTests.make(self)
+        calls = []
+        a.translation = NS(update=lambda text, segment_id=None, final=False:
+                           calls.append((text, segment_id, final)))
         update = NS(segment_id=1, text='Hello', state='live')
         a.listening.on_worker('segment', (0, update))
         self.assertIs(a.window.update, update)
+        self.assertEqual(calls, [])
         a.listening.on_worker('caption', (0, 'Whole passage'))
         self.assertEqual(a.window.text, '')
+        final = NS(segment_id=1, text='Hello.', state='final')
+        a.listening.on_worker('segment', (0, final))
+        self.assertEqual(calls, [('Hello.', 1, True)])
+
+    def test_translation_enablement_only_requests_a_final_segment(self):
+        a = AppTests.make(self)
+        calls = []
+        a.translation = NS(
+            set_enabled=lambda enabled: None,
+            update=lambda text, segment_id=None, final=False:
+            calls.append((text, segment_id, final)),
+        )
+        a.window.current_segment_id = 3
+        a.window.current_segment_state = 'live'
+        a.window.segment_texts[3] = 'Hello'
+        a.set_translation_enabled(True)
+        self.assertEqual(calls, [])
+
+        a.window.current_segment_state = 'final'
+        a.set_translation_enabled(True)
+        self.assertEqual(calls, [('Hello', 3, True)])
 
     def test_capture_failure_is_shown_and_retried_with_backoff(self):
         a = self.make()

@@ -64,7 +64,9 @@ class CaptionWindow(Gtk.ApplicationWindow):
         self.translation_generations = {}
         self.final_segment_ids = set()
         self.current_segment_id = None
+        self.current_segment_state = None
         self.translation_waiting = False
+        self.translation_timer = None
         self.status, self.status_timer = '', None
         self.status_sticky = False
         self.failures, self.status_scope = {}, None
@@ -551,21 +553,37 @@ class CaptionWindow(Gtk.ApplicationWindow):
                 self.segment_translations.pop(old, None)
                 self.translation_generations.pop(old, None)
         self.current_segment_id = segment_id
+        self.current_segment_state = update.state
+        self.translation = self.current_translation()
 
         final = [self.segment_texts[i] for i in sorted(self.final_segment_ids)
                  if i in self.segment_texts]
         if update.state == 'live' and update.text:
             final.append(update.text)
         self.original = '\n'.join(final)
+        if self.translation_timer:
+            GLib.source_remove(self.translation_timer)
+            self.translation_timer = None
         self.translation_waiting = generation is not None
         self.set_translation_text()
         return False
+
+    def current_translation(self) -> str:
+        """The translations of finalized segments, in their original order."""
+        return '\n'.join(
+            self.segment_translations[i]
+            for i in sorted(self.final_segment_ids)
+            if i in self.segment_translations
+        )
 
     def set_translation_request(self, segment_id: int | None, generation: int | None) -> None:
         """Record a translation request made after translation was enabled."""
         if segment_id is None:
             return
         self.translation_generations[segment_id] = generation
+        if self.translation_timer:
+            GLib.source_remove(self.translation_timer)
+            self.translation_timer = None
         self.translation_waiting = generation is not None
         self.render()
 
@@ -577,7 +595,11 @@ class CaptionWindow(Gtk.ApplicationWindow):
             self.translation_generations.clear()
             self.final_segment_ids.clear()
             self.current_segment_id = None
+            self.current_segment_state = None
             self.translation_waiting = False
+            if self.translation_timer:
+                GLib.source_remove(self.translation_timer)
+                self.translation_timer = None
         previous_original = self.original
         previous_translation = self.translation
         self.original = text
@@ -600,10 +622,10 @@ class CaptionWindow(Gtk.ApplicationWindow):
             if generation != self.translation_generations.get(segment_id):
                 return False
             self.segment_translations[segment_id] = translated
+            self.translation = self.current_translation()
             if segment_id == self.current_segment_id:
-                self.translation = translated
-                self.translation_waiting = False
-                self.set_translation_text()
+                self.finish_translation_status()
+            self.set_translation_text()
             return False
         if original != self.original and not self.original.startswith(original):
             return False
@@ -620,8 +642,8 @@ class CaptionWindow(Gtk.ApplicationWindow):
         """Choose original, translation or separate sections according to the saved mode."""
         mode = self.settings.get('translation_display_mode')
         if mode == 'translation':
-            text = self.translation or self.original
-            self.rows_area.set_visible(not self.translation)
+            text = self.translation
+            self.rows_area.set_visible(False)
             self.translation_rows_area.set_visible(bool(self.translation))
         elif mode == 'both':
             text = self.original + (f'\n{self.translation}' if self.translation else '')
@@ -706,8 +728,24 @@ class CaptionWindow(Gtk.ApplicationWindow):
 
     def show_translation_status(self, waiting: bool) -> None:
         """Show or hide the subtle translation state without replacing captions."""
+        if self.translation_timer:
+            GLib.source_remove(self.translation_timer)
+            self.translation_timer = None
         self.translation_waiting = waiting
         self.render()
+
+    def finish_translation_status(self) -> None:
+        """Keep the processing indicator visible briefly after a result arrives."""
+        if self.translation_timer:
+            GLib.source_remove(self.translation_timer)
+        self.translation_timer = GLib.timeout_add(STATUS_MS * 3, self.clear_translation_status)
+
+    def clear_translation_status(self) -> bool:
+        """End the brief processing indicator after a translation result."""
+        self.translation_timer = None
+        self.translation_waiting = False
+        self.set_translation_text()
+        return False
 
     def show_failure(self, scope: str, message: str) -> None:
         """Retain a runtime problem until that component actually recovers."""
@@ -752,7 +790,7 @@ class CaptionWindow(Gtk.ApplicationWindow):
             self.caption.show(self.text or self.status, status=not self.text, waiting=waiting)
             self.translation_caption.show('', status=False)
         footer = self.status if self.text else ''
-        if self.translation_waiting and not footer:
+        if mode in ('translation', 'both') and self.translation_waiting and not footer:
             footer = 'Translating…'
         self.show_footer(footer)
         # The optional status row participates in overlay clamping and pointer input.
@@ -765,7 +803,15 @@ class CaptionWindow(Gtk.ApplicationWindow):
             footer.set_text(message)
             footer.set_tooltip_text(message)
             footer.set_visible(True)
-            if not self.footer_shown:
+            if message == 'Translating…':
+                old = self.fades.pop(footer, None)
+                if old:
+                    old.pause()
+                footer.set_opacity(1.0)
+                footer.queue_resize()
+                footer.queue_allocate()
+                footer.queue_draw()
+            elif not self.footer_shown:
                 self.fade(footer, None if self.footer_hiding else 0.0, 1.0, STATUS_MS)
             self.footer_hiding = False
         elif self.footer_shown:

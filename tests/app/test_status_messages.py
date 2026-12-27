@@ -10,6 +10,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 
 import support.sandbox  # noqa: F401 - private XDG folders and a quiet log for this process
+from nowcaption import style
 from support.app_loader import APP, app_with_fakes
 from support.fakes import Timers
 
@@ -29,6 +30,7 @@ class NotificationTests(unittest.TestCase):
         window.final_segment_ids = set()
         window.current_segment_id = None
         window.translation_waiting = False
+        window.translation_timer = None
         window.status_sticky = False
         window.failures, window.status_scope = {}, None
         window.x = window.y = 0
@@ -40,8 +42,16 @@ class NotificationTests(unittest.TestCase):
         window.translation_caption = NS(
             show=lambda text, status=False, waiting=False: setattr(window, 'translation_visible', text),
             set_tight=lambda tight: None)
-        window.rows_area = NS(set_visible=lambda visible: None)
-        window.translation_rows_area = NS(set_visible=lambda visible: None)
+        window.rows_area = NS(
+            visible=True,
+            set_visible=lambda visible: setattr(window.rows_area, 'visible', visible),
+            get_visible=lambda: window.rows_area.visible,
+        )
+        window.translation_rows_area = NS(
+            visible=False,
+            set_visible=lambda visible: setattr(window.translation_rows_area, 'visible', visible),
+            get_visible=lambda: window.translation_rows_area.visible,
+        )
         window.devanagari_now = False
         window.fade = lambda widget, start, end, ms, done=None: done and done()
         window.settings = NS(get={
@@ -49,11 +59,15 @@ class NotificationTests(unittest.TestCase):
             'translation_display_mode': 'original',
         }.get)  # English: rows keep their spaces (words.TIGHT)
         window.footer_shown = window.footer_hiding = False
+        window.fades = {}
         window.edge = None  # floating: status messages get their own row
         window.status_label = NS(
             set_text=lambda text: setattr(window, 'notice', text),
             set_tooltip_text=lambda text: setattr(window, 'tooltip', text),
-            set_visible=lambda visible: setattr(window, 'notice_visible', visible))
+            set_visible=lambda visible: setattr(window, 'notice_visible', visible),
+            set_opacity=lambda opacity: setattr(window, 'notice_opacity', opacity),
+            queue_resize=lambda: None,
+            queue_draw=lambda: None)
         window.place = lambda x, y: setattr(window, 'placed_height', window.box_height())
 
     def tearDown(self):
@@ -98,6 +112,75 @@ class NotificationTests(unittest.TestCase):
         self.window.show_status('Listening…')
         self.window.show_text('first words')
         self.assertEqual(self.window.visible, 'first words')
+        self.assertFalse(self.window.notice_visible)
+
+    def test_translation_modes_show_only_the_selected_text(self):
+        values = {
+            'language': 'en',
+            'translation_display_mode': 'original',
+        }
+        self.window.settings = NS(get=values.get)
+        self.window.original = 'Hello'
+        self.window.translation = 'Привіт'
+        self.window.translation_waiting = True
+
+        self.window.set_translation_text()
+        self.assertEqual(self.window.visible, 'Hello')
+        self.assertEqual(self.window.translation_visible, '')
+        self.assertFalse(self.window.notice_visible)
+
+        values['translation_display_mode'] = 'translation'
+        self.window.translation = ''
+        self.window.set_translation_text()
+        self.assertEqual(self.window.visible, ' ')
+        self.assertEqual(self.window.translation_visible, '')
+        self.assertTrue(self.window.notice_visible)
+        self.assertEqual(self.window.notice, 'Translating…')
+        self.assertEqual(self.window.notice_opacity, 1.0)
+
+        self.window.translation = 'Привіт'
+        self.window.set_translation_text()
+        self.assertEqual(self.window.visible, ' ')
+        self.assertEqual(self.window.translation_visible, 'Привіт')
+        self.assertTrue(self.window.notice_visible)
+        self.assertEqual(self.window.notice, 'Translating…')
+        self.assertEqual(self.window.notice_opacity, 1.0)
+
+        values['translation_display_mode'] = 'both'
+        self.window.set_translation_text()
+        self.assertEqual(self.window.visible, 'Hello')
+        self.assertEqual(self.window.translation_visible, 'Привіт')
+        self.assertTrue(self.window.notice_visible)
+        self.assertEqual(self.window.notice, 'Translating…')
+        self.assertEqual(self.window.notice_opacity, 1.0)
+
+        self.window.translation_waiting = False
+        self.window.set_translation_text()
+        self.assertFalse(self.window.notice_visible)
+
+    def test_translation_result_keeps_the_indicator_visible_briefly(self):
+        values = {
+            'language': 'en',
+            'translation_display_mode': 'both',
+        }
+        self.window.settings = NS(get=values.get)
+        self.window.original = 'Hello'
+        self.window.current_segment_id = 1
+        self.window.translation_generations[1] = 1
+        self.window.final_segment_ids.add(1)
+        self.window.segment_texts[1] = 'Hello'
+        self.window.translation_waiting = True
+
+        self.window.show_translation('Hello', 'Привіт', segment_id=1, generation=1)
+        self.assertTrue(self.window.translation_waiting)
+        self.assertTrue(self.window.notice_visible)
+        self.assertEqual(self.window.notice, 'Translating…')
+        timer = self.window.translation_timer
+        self.assertIsNotNone(timer)
+        self.assertEqual(self.timers.delays[-1], style.STATUS_MS * 3)
+
+        self.timers.fire(timer)
+        self.assertFalse(self.window.translation_waiting)
         self.assertFalse(self.window.notice_visible)
 
 

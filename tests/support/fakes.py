@@ -127,6 +127,12 @@ class Timers:
         self.delays.append(seconds)
         return self.serial
 
+    def timeout_add(self, milliseconds, callback, *args):
+        self.serial += 1
+        self.pending[self.serial] = lambda: callback(*args)
+        self.delays.append(milliseconds)
+        return self.serial
+
     def source_remove(self, timer):
         return self.pending.pop(timer, None) is not None
 
